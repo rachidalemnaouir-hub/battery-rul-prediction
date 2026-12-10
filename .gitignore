@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Données et modèles (seront gérés par DVC)
+data/raw/*
+data/processed/*
+models/*
+!**/.gitkeep
+
+# Divers
+.env
+.DS_Store
+mlruns/
