@@ -1,0 +1,18 @@
+data:
+  raw_dir: data/raw
+  batteries: [B0005, B0006, B0007]
+  cleaned_path: data/processed/cleaned.csv
+  features_path: data/processed/features.csv
+  train_batteries: [B0005, B0006]
+  test_batteries: [B0007]
+features:
+  target: rul
+  eol_capacity: 1.5
+  rolling_window: 5
+  numerical: [cycle, capacity, discharge_time, temp_mean, voltage_min, capacity_mean, capacity_diff]
+train:
+  model: random_forest
+  random_state: 42
+  random_forest:
+    n_estimators: 100
+    max_depth: 10

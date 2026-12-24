@@ -1,0 +1,119 @@
+schema: '2.0'
+stages:
+  process:
+    cmd: python src/data/process.py
+    deps:
+    - path: data/raw/B0005.mat
+      hash: md5
+      md5: cc66fdbb4ab7e605ea2bac7bb1aa1477
+      size: 15634651
+    - path: data/raw/B0006.mat
+      hash: md5
+      md5: c5cb3eb5e3b331ab24d60b00782f324e
+      size: 15703228
+    - path: data/raw/B0007.mat
+      hash: md5
+      md5: b28661e54576bc99489e242e9b27f22e
+      size: 15763822
+    - path: src/data/process.py
+      hash: md5
+      md5: 5e1ff3f0a1b3fb7cabd51e41d872aaf7
+      size: 1393
+    params:
+      params.yaml:
+        data.batteries:
+        - B0005
+        - B0006
+        - B0007
+        data.cleaned_path: data/processed/cleaned.csv
+        data.raw_dir: data/raw
+    outs:
+    - path: data/processed/cleaned.csv
+      hash: md5
+      md5: 1f00b17d2e4d674c0c8d4445aeb5942c
+      size: 36752
+  featurize:
+    cmd: python src/features/build_features.py
+    deps:
+    - path: data/processed/cleaned.csv
+      hash: md5
+      md5: 1f00b17d2e4d674c0c8d4445aeb5942c
+      size: 36752
+    - path: src/features/build_features.py
+      hash: md5
+      md5: 96e6695a376972e2df84dcf40594addc
+      size: 1661
+    params:
+      params.yaml:
+        data.cleaned_path: data/processed/cleaned.csv
+        data.features_path: data/processed/features.csv
+        data.train_batteries:
+        - B0005
+        - B0006
+        features:
+          target: rul
+          eol_capacity: 1.5
+          rolling_window: 5
+          numerical:
+          - cycle
+          - capacity
+          - discharge_time
+          - temp_mean
+          - voltage_min
+          - capacity_mean
+          - capacity_diff
+    outs:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: 0aed5570ea2b596e958ac5976a9d5aa8
+      size: 34499
+    - path: models/preprocessor.pkl
+      hash: md5
+      md5: 9f78923ba06ec14c6347228f916d9e95
+      size: 1072
+  train:
+    cmd: python src/models/train.py
+    deps:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: 0aed5570ea2b596e958ac5976a9d5aa8
+      size: 34499
+    - path: models/preprocessor.pkl
+      hash: md5
+      md5: 9f78923ba06ec14c6347228f916d9e95
+      size: 1072
+    - path: src/models/train.py
+      hash: md5
+      md5: b60329cdfa31b3b4e72e8c51bf8f9949
+      size: 1895
+    params:
+      params.yaml:
+        data.test_batteries:
+        - B0007
+        data.train_batteries:
+        - B0005
+        - B0006
+        features.numerical:
+        - cycle
+        - capacity
+        - discharge_time
+        - temp_mean
+        - voltage_min
+        - capacity_mean
+        - capacity_diff
+        features.target: rul
+        train:
+          model: random_forest
+          random_state: 42
+          random_forest:
+            n_estimators: 100
+            max_depth: 10
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 5805224ed209f2b3f1f7d85f2506cfe6
+      size: 92
+    - path: models/model.pkl
+      hash: md5
+      md5: 6c0180be1c5f592f98e0afa7233ac855
+      size: 2183617

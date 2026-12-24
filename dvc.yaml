@@ -1,0 +1,44 @@
+stages:
+  process:
+    cmd: python src/data/process.py
+    deps:
+      - src/data/process.py
+      - data/raw/B0005.mat
+      - data/raw/B0006.mat
+      - data/raw/B0007.mat
+    params:
+      - data.raw_dir
+      - data.batteries
+      - data.cleaned_path
+    outs:
+      - data/processed/cleaned.csv
+  featurize:
+    cmd: python src/features/build_features.py
+    deps:
+      - src/features/build_features.py
+      - data/processed/cleaned.csv
+    params:
+      - data.cleaned_path
+      - data.features_path
+      - data.train_batteries
+      - features
+    outs:
+      - data/processed/features.csv
+      - models/preprocessor.pkl
+  train:
+    cmd: python src/models/train.py
+    deps:
+      - src/models/train.py
+      - data/processed/features.csv
+      - models/preprocessor.pkl
+    params:
+      - data.train_batteries
+      - data.test_batteries
+      - features.numerical
+      - features.target
+      - train
+    outs:
+      - models/model.pkl
+    metrics:
+      - metrics.json:
+          cache: false
