@@ -107,13 +107,14 @@ stages:
           random_state: 42
           random_forest:
             n_estimators: 100
-            max_depth: 10
+            max_depth: 5
+            min_samples_split: 10
     outs:
     - path: metrics.json
       hash: md5
-      md5: 5805224ed209f2b3f1f7d85f2506cfe6
-      size: 92
+      md5: 1f6ddb25c447fe853727aa4d6d1802ac
+      size: 94
     - path: models/model.pkl
       hash: md5
-      md5: 6c0180be1c5f592f98e0afa7233ac855
-      size: 2183617
+      md5: 8e6ba0f00c2402e39da448f39e513e00
+      size: 386705
